@@ -1,0 +1,471 @@
+```html
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yahia Ouazzani Touhami | Carte Exécutive Digitale & NFC</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts : Plus Jakarta Sans & Cormorant Garamond pour une signature exécutive haut de gamme -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            200: '#FEF08A',
+                            300: '#FDE047',
+                            400: '#EAB308',
+                            500: '#C9A24D',
+                            600: '#A67C2E',
+                        },
+                        obsidian: '#060913',
+                        slatecard: '#0D1323',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #04060C;
+            background-image:
+                radial-gradient(circle at 20% 10%, rgba(201, 162, 77, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 80% 90%, rgba(29, 78, 216, 0.16) 0%, transparent 50%);
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        /* Conteneur format mobile NFC haute précision */
+        .nfc-card-shell {
+            width: 100%;
+            max-width: 410px;
+            min-height: 860px;
+            background: linear-gradient(170deg, #0F172A 0%, #070B16 48%, #0B1120 100%);
+            box-shadow:
+                0 30px 70px -15px rgba(0, 0, 0, 0.95),
+                0 0 0 1px rgba(201, 162, 77, 0.28),
+                0 0 40px rgba(201, 162, 77, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Bannière supérieure architecturale */
+        .hero-banner {
+            background:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(7, 11, 22, 0.95) 100%),
+                repeating-linear-gradient(45deg, rgba(201, 162, 77, 0.05) 0px, rgba(201, 162, 77, 0.05) 1px, transparent 1px, transparent 14px);
+        }
+
+        /* Texte métallique champagne / or */
+        .gold-foil-text {
+            background: linear-gradient(135deg, #FFF7D6 0%, #E2C06D 45%, #B08432 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-foil-bg {
+            background: linear-gradient(135deg, #E8C772 0%, #C9A24D 55%, #9E782B 100%);
+        }
+
+        /* Carte verre dépoli exécutif */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Effet reflet discret sur le bouton principal */
+        .cta-glint {
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-glint::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -65%;
+            width: 35%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: rotate(25deg);
+            animation: glintMove 4s infinite;
+        }
+        @keyframes glintMove {
+            0% { left: -65%; }
+            28% { left: 135%; }
+            100% { left: 135%; }
+        }
+
+        @media print {
+            body {
+                background: #070B16 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .nfc-card-shell {
+                box-shadow: none !important;
+                max-width: 100% !important;
+                width: 108mm !important;
+                min-height: 216mm !important;
+                border-radius: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center py-4 px-3 sm:py-8">
+
+    <!-- Barre d'administration rapide (masquée à l'impression / PDF) -->
+    <div class="no-print w-full max-w-[410px] mb-4 flex items-center justify-between gap-2 bg-slate-900/90 backdrop-blur-md border border-gold-500/30 p-3 rounded-2xl shadow-xl">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-semibold text-slate-200">Édition Exécutive NFC</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <label for="photoUpload" class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-gold-300 border border-gold-500/35 text-xs font-semibold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5" title="Importer et sauvegarder votre photo par défaut">
+                <i class="fa-solid fa-camera"></i>
+                <span>Photo</span>
+            </label>
+            <input type="file" id="photoUpload" accept="image/*" class="hidden">
+
+            <button onclick="downloadPDF()" id="pdfBtn" class="gold-foil-bg hover:opacity-95 text-slate-950 font-bold text-xs px-3.5 py-1.5 rounded-xl shadow-md transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CARTE DIGITALE EXÉCUTIVE & FLYER NFC - YAHIA OUAZZANI TOUHAMI
+         ===================================================================== -->
+    <main id="flyer-card" class="nfc-card-shell rounded-[34px] flex flex-col justify-between">
+
+        <!-- En-tête architectural avec bannière dégradée et monogramme -->
+        <div class="hero-banner relative pt-6 pb-16 px-6 border-b border-gold-500/20">
+            <!-- Lueur supérieure -->
+            <div class="absolute -top-16 right-4 w-48 h-48 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -top-10 left-0 w-44 h-44 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-slate-950/90 border border-gold-500/50 flex items-center justify-center shadow-lg">
+                        <span class="font-serif font-bold text-lg gold-foil-text tracking-wider">YOT</span>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] uppercase tracking-[0.22em] text-gold-400 font-bold">Executive Card</span>
+                        <span class="block text-[11px] text-slate-400 font-medium">Leadership & Coaching</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-slate-950/75 border border-white/10 px-3 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                    <span class="text-[10px] font-semibold tracking-wider uppercase text-slate-200">Maroc</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portrait chevauchant la bannière + Identité principale -->
+        <section class="relative z-20 -mt-14 px-6 text-center flex flex-col items-center">
+            <!-- Cadre portrait haute définition -->
+            <div class="relative mb-3.5">
+                <div class="absolute -inset-1 rounded-full bg-gradient-to-tr from-gold-600 via-gold-200 to-blue-500 opacity-80 blur-[2px]"></div>
+                <div class="relative w-32 h-32 rounded-full p-[3px] bg-gradient-to-b from-gold-300 to-gold-600 shadow-2xl overflow-hidden bg-slate-900">
+                    <!-- Charge automatiquement la photo sauvegardée, sinon 1000319837.png -->
+                    <img id="profile-avatar"
+                         src="1000319837.png"
+                         onerror="this.onerror=null; this.src='https://placehold.co/400x400/0F172A/E2C06D?text=Y.+Ouazzani+Touhami';"
+                         alt="Yahia Ouazzani Touhami"
+                         class="w-full h-full object-cover object-top rounded-full">
+                </div>
+                <!-- Macaron Vérifié -->
+                <div class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-slate-950 border border-gold-400 text-gold-400 flex items-center justify-center shadow-lg" title="Profil Vérifié">
+                    <i class="fa-solid fa-check text-xs"></i>
+                </div>
+            </div>
+
+            <!-- Nom complet en typographie éditoriale -->
+            <h1 class="font-serif text-[28px] sm:text-[31px] font-bold tracking-wide gold-foil-text leading-none">
+                Yahia Ouazzani Touhami
+            </h1>
+
+            <!-- Double statut institutionnel mis en valeur -->
+            <div class="mt-3 w-full grid grid-cols-2 gap-2">
+                <div class="glass-panel rounded-xl px-2.5 py-2 text-left border-l-2 border-l-gold-400">
+                    <span class="block text-[9px] uppercase tracking-wider text-gold-400 font-bold">Direction</span>
+                    <span class="block text-[11px] font-bold text-white leading-tight mt-0.5">🏢 PDG GROUPE ICP</span>
+                </div>
+                <div class="glass-panel rounded-xl px-2.5 py-2 text-left border-l-2 border-l-blue-400">
+                    <span class="block text-[9px] uppercase tracking-wider text-blue-300 font-bold">Poste Actuel</span>
+                    <span class="block text-[11px] font-bold text-white leading-tight mt-0.5">Expert Relation Client • AXA Service Maroc</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Grille des 4 Piliers d'Expertise -->
+        <section class="relative z-10 px-5 mt-3.5">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-bold">Domaines d'Expertise</span>
+                <span class="h-[1px] flex-1 bg-gradient-to-r from-gold-500/30 to-transparent ml-3"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <!-- Pilier 1 -->
+                <div class="glass-panel rounded-2xl p-2.5 flex items-start gap-2.5 hover:border-gold-500/35 transition">
+                    <div class="w-7 h-7 rounded-lg bg-gold-500/15 text-gold-300 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                        🎓
+                    </div>
+                    <div>
+                        <h2 class="text-[11px] font-bold text-white leading-snug">Psychologie d'Éducation</h2>
+                        <p class="text-[9.5px] text-slate-400 leading-tight mt-0.5">Spécialiste & accompagnement</p>
+                    </div>
+                </div>
+
+                <!-- Pilier 2 -->
+                <div class="glass-panel rounded-2xl p-2.5 flex items-start gap-2.5 hover:border-gold-500/35 transition">
+                    <div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                        💯
+                    </div>
+                    <div>
+                        <h2 class="text-[11px] font-bold text-white leading-snug">Coach PNL Business</h2>
+                        <p class="text-[9.5px] text-gold-300/90 leading-tight mt-0.5">Mindset • Growth</p>
+                    </div>
+                </div>
+
+                <!-- Pilier 3 -->
+                <div class="glass-panel rounded-2xl p-2.5 flex items-start gap-2.5 hover:border-gold-500/35 transition">
+                    <div class="w-7 h-7 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                        🧠
+                    </div>
+                    <div>
+                        <h2 class="text-[11px] font-bold text-white leading-snug">Neurosciences</h2>
+                        <p class="text-[9.5px] text-slate-400 leading-tight mt-0.5">Performance & comportement</p>
+                    </div>
+                </div>
+
+                <!-- Pilier 4 -->
+                <div class="glass-panel rounded-2xl p-2.5 flex items-start gap-2.5 hover:border-gold-500/35 transition">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                        👨‍👩‍👧‍👦
+                    </div>
+                    <div>
+                        <h2 class="text-[11px] font-bold text-white leading-snug">Conférencier</h2>
+                        <p class="text-[9.5px] text-slate-400 leading-tight mt-0.5">& Coach Familial</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Actions Directes (WhatsApp, Appel, Instagram) -->
+        <section class="relative z-10 px-5 mt-3.5 space-y-2.5">
+            <!-- WhatsApp -->
+            <a href="https://wa.me/212663727350?text=Bonjour%20Yahia%20Ouazzani%20Touhami%2C%20je%20vous%20contacte%20via%20votre%20carte%20digitale%20NFC."
+               target="_blank"
+               rel="noopener noreferrer"
+               class="cta-glint flex items-center justify-between w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white p-3.5 rounded-2xl shadow-[0_10px_25px_rgba(16,185,129,0.28)] transition transform active:scale-[0.98]">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="block text-[11px] font-medium text-emerald-100">Échanger sur WhatsApp</span>
+                        <span class="block text-base font-extrabold tracking-wide">06 63 72 73 50</span>
+                    </div>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </a>
+
+            <!-- Double ligne : Appel Direct & Instagram -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <!-- Appel -->
+                <a href="tel:+212663727350"
+                   class="flex items-center gap-2.5 gold-foil-bg hover:opacity-95 text-slate-950 p-3 rounded-2xl shadow-[0_8px_20px_rgba(201,162,77,0.22)] transition transform active:scale-[0.98]">
+                    <div class="w-9 h-9 rounded-xl bg-black/15 flex items-center justify-center text-base shrink-0">
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                    <div class="overflow-hidden text-left">
+                        <span class="block text-[10px] font-bold text-slate-800 uppercase">Appeler</span>
+                        <span class="block text-xs font-extrabold tracking-tight truncate">0663-727350</span>
+                    </div>
+                </a>
+
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/yahia_ouazzani_touhami?hvrq=MWdobTBtbXR2cHEzag=="
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="flex items-center gap-2.5 bg-gradient-to-tr from-amber-600/20 via-pink-600/20 to-purple-600/25 hover:bg-pink-600/30 border border-pink-500/40 p-3 rounded-2xl transition transform active:scale-[0.98]">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 flex items-center justify-center text-white text-base shrink-0">
+                        <i class="fa-brands fa-instagram"></i>
+                    </div>
+                    <div class="overflow-hidden text-left">
+                        <span class="block text-[10px] text-pink-300 font-semibold">Instagram</span>
+                        <span class="block text-xs font-bold text-white truncate">@yahia_ouazzani...</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Pied de carte : QR Code + Enregistrement Contact (.vcf) -->
+        <footer class="relative z-10 px-5 pb-6 pt-3">
+            <div class="glass-panel rounded-2xl p-3 flex items-center justify-between gap-3 border-gold-500/25">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white p-1.5 rounded-xl shrink-0 shadow-md">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https%3A%2F%2Fwa.me%2F212663727350&color=060913&bgcolor=FFFFFF"
+                             onerror="this.onerror=null; this.src='https://placehold.co/80x80/FFFFFF/000000?text=QR';"
+                             alt="QR Code Contact"
+                             class="w-11 h-11 block">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5 text-gold-400 text-[11px] font-bold tracking-wide">
+                            <i class="fa-solid fa-wifi rotate-90"></i>
+                            <span>CARTE NFC DIGITALE</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-tight mt-0.5">
+                            Ajoutez directement mes coordonnées à votre répertoire.
+                        </p>
+                    </div>
+                </div>
+
+                <button onclick="downloadVCard()" class="no-print gold-foil-bg hover:opacity-95 text-slate-950 px-3 py-2.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center justify-center shrink-0 shadow-md transition active:scale-95" title="Enregistrer le contact dans le téléphone">
+                    <i class="fa-solid fa-user-plus text-xs mb-1"></i>
+                    <span>Enregistrer</span>
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 border border-gold-500 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-gold-400"></i>
+        <span id="toast-msg">Action effectuée !</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'yahia_ouazzani_touhami_avatar_v1';
+
+        // Restaure automatiquement la photo enregistrée par défaut dans le navigateur
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const savedAvatar = localStorage.getItem(STORAGE_KEY);
+                if (savedAvatar) {
+                    document.getElementById('profile-avatar').src = savedAvatar;
+                }
+            } catch (e) {
+                // Ignore si le stockage local est restreint
+            }
+        });
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 3200);
+        }
+
+        // Importation + sauvegarde par défaut de la photo de profil
+        document.getElementById('photoUpload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                document.getElementById('profile-avatar').src = dataUrl;
+                try {
+                    localStorage.setItem(STORAGE_KEY, dataUrl);
+                    showToast('Photo enregistrée par défaut avec succès !');
+                } catch (err) {
+                    showToast('Photo mise à jour pour cette session.');
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Téléchargement fiche contact vCard (.vcf)
+        function downloadVCard() {
+            const vcard = [
+                'BEGIN:VCARD',
+                'VERSION:3.0',
+                'N:Ouazzani Touhami;Yahia;;;',
+                'FN:Yahia Ouazzani Touhami',
+                'ORG:GROUPE ICP | AXA Service Maroc',
+                'TITLE:PDG GROUPE ICP • Coach PNL Business, Mindset & Growth • Psychologie d\'Éducation • Neurosciences • Conférencier & Coach Familial • Expert Relation Client AXA Service Maroc',
+                'TEL;TYPE=CELL,VOICE,WHATSAPP:+212663727350',
+                'URL:https://www.instagram.com/yahia_ouazzani_touhami?hvrq=MWdobTBtbXR2cHEzag==',
+                'NOTE:Spécialiste en psychologie d\'éducation, Coach PNL Business Mindset & Growth, Neurosciences, Conférencier et Coach Familial, PDG Groupe ICP, Expert en relation client chez AXA Service Maroc.',
+                'END:VCARD'
+            ].join('\n');
+
+            const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Yahia_Ouazzani_Touhami.vcf';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Fiche contact téléchargée !');
+        }
+
+        // Export PDF format smartphone
+        function downloadPDF() {
+            const element = document.getElementById('flyer-card');
+            const btn = document.getElementById('pdfBtn');
+            const originalHTML = btn.innerHTML;
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>PDF...</span>';
+            btn.disabled = true;
+
+            const opt = {
+                margin: 0,
+                filename: 'Carte_Executive_Yahia_Ouazzani_Touhami.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 3,
+                    useCORS: true,
+                    backgroundColor: '#070B16'
+                },
+                jsPDF: {
+                    unit: 'mm',
+                    format: [108, 216],
+                    orientation: 'portrait'
+                },
+                enableLinks: true
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                showToast('PDF généré avec succès !');
+            }).catch(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                window.print();
+            });
+        }
+    </script>
+</body>
+</html>
+```
